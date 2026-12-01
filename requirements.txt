@@ -1,0 +1,8 @@
+streamlit==1.40.1
+python-dotenv==1.0.1
+requests==2.32.3
+pypdf==5.1.0
+chromadb==0.5.23
+overrides==7.4.0
+sentence-transformers==3.3.1
+pydantic==2.10.3

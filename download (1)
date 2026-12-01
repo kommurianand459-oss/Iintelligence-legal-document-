@@ -1,0 +1,30 @@
+# Git
+.git
+.gitignore
+.github
+
+# Python environment and caches
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and secrets (prevent secret leaks into images)
+.env
+.env.*
+chroma_db/
+logs/
+*.log
+
+# Documentation and temporary files
+*.md
+run.bat
+run.ps1
+run_cli.bat
+Intelligent-Legal-Document-Answering.zip

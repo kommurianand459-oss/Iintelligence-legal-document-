@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Legal Document Answering - Live Server Gateway</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --dark: #0f172a;
+            --slate: #64748b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--light-bg);
+            color: var(--dark);
+        }
+
+        /* Top Live Server Navigation Header */
+        #top-bar {
+            height: 52px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.25rem;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e293b;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: var(--slate);
+            transition: all 0.3s ease;
+        }
+
+        .status-badge.online {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-badge.offline {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #334155;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        /* Container for IFrame / Fallback */
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 52px);
+            background: #ffffff;
+        }
+
+        #app-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Waiting / Offline Splash Screen */
+        #offline-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            z-index: 50;
+            transition: opacity 0.4s ease;
+        }
+
+        .splash-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem;
+            max-width: 580px;
+            width: 100%;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+        }
+
+        .splash-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .splash-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .splash-desc {
+            font-size: 0.95rem;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(37, 99, 235, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1.25rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .instruction-box {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .instruction-box code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            color: #0f172a;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Gateway Bar for VS Code Live Server -->
+    <header id="top-bar">
+        <div class="brand">
+            <span>⚖️</span>
+            <span>Intelligent Legal Document Answering</span>
+        </div>
+
+        <div class="status-badge" id="status-badge">
+            <span class="status-dot"></span>
+            <span id="status-text">Connecting to AI Engine (port 8501)...</span>
+        </div>
+
+        <div class="actions">
+            <button class="btn" onclick="retryConnection()">🔄 Refresh</button>
+            <a href="http://localhost:8501" target="_blank" rel="noopener" class="btn btn-primary">
+                Open Direct Tab (localhost:8501) ↗
+            </a>
+        </div>
+    </header>
+
+    <!-- App Viewport -->
+    <main id="app-container">
+        <iframe id="app-frame" src="http://localhost:8501/?embed=true"
+            title="Intelligent Legal Document Answering App"></iframe>
+
+        <!-- Overlay displayed when server is booting -->
+        <div id="offline-overlay">
+            <div class="splash-card">
+                <div class="splash-icon">⚖️</div>
+                <h1 class="splash-title">Connecting to AI Engine</h1>
+                <p class="splash-desc">
+                    You opened this project via <strong>Live Server</strong>. The application uses a Python AI backend
+                    powered by
+                    Streamlit, ChromaDB, and SentenceTransformers.
+                </p>
+
+                <div class="spinner" id="splash-spinner"></div>
+                <p id="connecting-note"
+                    style="font-size: 0.9rem; font-weight: 600; color: #2563eb; margin-bottom: 1.25rem;">
+                    Waiting for Streamlit server on http://localhost:8501...
+                </p>
+
+                <div class="instruction-box">
+                    <strong>⚡ Quick Launch Option:</strong>
+                    <ul style="margin: 8px 0 0 18px; line-height: 1.6;">
+                        <li>Double-click <code>run.bat</code> on your Desktop to launch the server.</li>
+                        <li>Or in your terminal run: <code>python -m streamlit run app.py</code></li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-primary" onclick="retryConnection()"
+                    style="width: 100%; justify-content: center; padding: 10px;">
+                    Check Connection Now
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const STREAMLIT_URL = "http://localhost:8501";
+        const iframe = document.getElementById("app-frame");
+        const overlay = document.getElementById("offline-overlay");
+        const statusBadge = document.getElementById("status-badge");
+        const statusText = document.getElementById("status-text");
+        let isConnected = false;
+        let checkInterval = null;
+
+        async function checkHealth() {
+            try {
+                // Fetch Streamlit's built-in /_stcore/health or /healthz endpoint
+                const response = await fetch(`${STREAMLIT_URL}/_stcore/health`, {
+                    method: "GET",
+                    mode: "no-cors",
+                    cache: "no-store"
+                });
+
+                // no-cors fetch resolves successfully when server port responds
+                setConnected(true);
+            } catch (err) {
+                // Test standard fallback
+                try {
+                    const res2 = await fetch(`${STREAMLIT_URL}`, { method: "HEAD", mode: "no-cors" });
+                    setConnected(true);
+                } catch (e) {
+                    setConnected(false);
+                }
+            }
+        }
+
+        function setConnected(online) {
+            if (online && !isConnected) {
+                isConnected = true;
+                overlay.style.opacity = "0";
+                setTimeout(() => {
+                    overlay.style.display = "none";
+                }, 400);
+
+                statusBadge.className = "status-badge online";
+                statusText.textContent = "AI Engine Online (port 8501)";
+                if (iframe.src !== `${STREAMLIT_URL}/?embed=true`) {
+                    iframe.src = `${STREAMLIT_URL}/?embed=true`;
+                }
+            } else if (!online && isConnected) {
+                isConnected = false;
+                overlay.style.display = "flex";
+                overlay.style.opacity = "1";
+                statusBadge.className = "status-badge offline";
+                statusText.textContent = "AI Engine Offline";
+            }
+        }
+
+        function retryConnection() {
+            checkHealth();
+        }
+
+        // Ping every 2 seconds
+        checkHealth();
+        checkInterval = setInterval(checkHealth, 2000);
+
+        // Also listen to iframe load events
+        iframe.addEventListener("load", () => {
+            setConnected(true);
+        });
+    </script>
+</body>
+
+</html>

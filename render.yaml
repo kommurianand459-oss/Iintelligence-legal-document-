@@ -1,0 +1,31 @@
+# ==============================================================================
+# Render.com Infrastructure-as-Code (IaC) Manifest
+# DevOps Component: Cloud Platform Deployment Specification
+# ==============================================================================
+services:
+  - type: web
+    name: intelligent-legal-qa
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PORT
+        value: 8501
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LLM_API_KEY
+        sync: false # Set via Render Web Console secret settings
+      - key: LLM_API_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: LLM_MODEL
+        value: llama-3.1-8b-instant
+    disk:
+      name: chroma-data
+      mountPath: /app/chroma_db
+      sizeGB: 1

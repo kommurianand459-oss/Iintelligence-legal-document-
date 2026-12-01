@@ -1,0 +1,51 @@
+# ==============================================================================
+# Docker Compose Orchestration for Intelligent Legal Document Answering
+# ==============================================================================
+version: '3.8'
+
+services:
+  legal-qa-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: intelligent-legal-qa:latest
+    container_name: legal_doc_rag_system
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+      - CHROMA_PATH=/app/chroma_db
+      - LOG_DIR=/app/logs
+    volumes:
+      # Persistent vector database storage across container rebuilds
+      - chroma_data:/app/chroma_db
+      # Persistent log files for auditing and monitoring
+      - app_logs:/app/logs
+      # Optional read-only mount for local sample legal documents
+      - ./documents:/app/documents:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3G
+        reservations:
+          cpus: '0.50'
+          memory: 1G
+
+volumes:
+  chroma_data:
+    driver: local
+    name: legal_rag_chroma_data
+  app_logs:
+    driver: local
+    name: legal_rag_app_logs

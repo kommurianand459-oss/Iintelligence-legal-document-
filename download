@@ -1,0 +1,37 @@
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python & Tooling Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Vector Database & Runtime Logs
+chroma_db/
+logs/
+*.log
+
+# Streamlit local secrets (keep config.toml for theming)
+.streamlit/secrets.toml
+
+# IDE & OS temporary files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
